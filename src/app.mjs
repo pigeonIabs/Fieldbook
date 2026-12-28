@@ -262,6 +262,22 @@ Object.assign(actions,{
   jump:id=>setLevelPage(courses[courses.indexOf(current())+Number(id)]),
   page:id=>{u.page=Number(id);render(true);},
   "unlock-all":()=>edit("All levels unlocked",s=>ed.unlockLevels(s),btnEdit),
+  "pick-chapters":id=>{
+    show("chapter-picker",pop.chapterPicker(book.state,Number(id)));
+    pop.updateChapterPicker(modal,book.state);
+  },
+  "pick-all":()=>{
+    const boxes=Array.from(modal.querySelectorAll('input[name="chapter"]'));
+    const all=boxes.every(box=>box.checked);
+    for (const box of boxes) box.checked=!all;
+    pop.updateChapterPicker(modal,book.state);
+  },
+  "apply-chapters":()=>{
+    const numbers=pop.selectedChapters(modal);
+    const options={includeRequired:$("outside-events").checked,navigation:$("chapter-navigation").checked};
+    const label="Completed "+(numbers.length===1?"chapter ":"chapters ")+numbers.join(", ");
+    edit(label,s=>ed.completeChapters(s,numbers,options),btnEdit);
+  },
   "unlock-chapter":id=>edit("Chapter "+id+" levels unlocked",s=>ed.unlockLevels(s,courses.filter(c=>c.chapter===Number(id))),btnEdit),
   "open-world":id=>edit("Opened chapter "+id,s=>ed.setChapterState(s,Number(id),2)),
   access:id=>edit("Level "+id+" access",s=>ed.setLevel(s,current(),!ed.levelOpen(s,current()))),
@@ -373,6 +389,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if (popup==="chapter-picker" && el.name==="chapter") return pop.updateChapterPicker(modal,book.state);
   if (el===fileInput) {
     const file=el.files[0]; fileInput.value="";
     return guard(()=>openFile(file));

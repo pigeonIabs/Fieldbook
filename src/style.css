@@ -101,8 +101,9 @@ nav button:hover,.counters button:hover,.chapter-head:hover,.level-link:hover,.f
 #index,.drawer .dialog-body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel);min-height:0}
 #index{border-right:1px solid var(--line)}
 .rail-top{padding:12px}
-.rail-foot{justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.rail-foot{flex-wrap:wrap;row-gap:7px;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .rail-foot button{color:var(--ink)}
+.rail-foot .pick-button{width:100%;color:var(--accent);font-weight:600}
 #index-list{overflow:auto;padding:0 0 6px}
 .chapter-head,.level-link{width:100%;text-align:left;display:grid;justify-content:start;min-height:31px;padding:4px 13px 4px 12px;gap:7px}
 .chapter-head{grid-template-columns:14px 18px 1fr;font-weight:600}
@@ -237,6 +238,18 @@ dialog::backdrop{background:#080b107a}
 .dialog-body{padding:17px;overflow-wrap:anywhere}
 .dialog-actions{bottom:0;justify-content:flex-end;gap:8px;background:var(--bg);flex-wrap:wrap}
 .dialog-body input[type=text]{width:100%}
+.chapter-picker{width:min(625px,calc(100vw - 24px))}
+.chapter-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.chapter-picks label,.chapter-option{display:flex;align-items:center;gap:9px;cursor:pointer}
+.chapter-picks label{padding:8px 9px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.chapter-picks label:hover{background:var(--hover)}
+.chapter-picks label:has(:checked){background:var(--selected);border-color:#5381ac}
+.chapter-picks small{margin-left:auto;color:#bec9d6;font-size:12px}
+.chapter-picker input{flex:none}
+.chapter-option{align-items:flex-start;font-size:13px}
+.chapter-option input{margin-top:2px}
+#chapter-total{font-weight:600;color:var(--accent)}
+@media(max-width:570px){.chapter-picks{grid-template-columns:1fr}}
 .line-label input[type=text]{width:52%}
 .choice{display:grid;grid-template-columns:26px 1fr 18px;gap:11px;text-align:left;padding:11px;border:1px solid #474e58;border-radius:4px;background:var(--raised)}
 .choice:hover{background:var(--hover);border-color:var(--accent)}

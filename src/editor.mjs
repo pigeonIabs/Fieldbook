@@ -3,7 +3,7 @@ import { check, integer, UNSET } from "./bytes.mjs";
 import { chapters, courses, byLevel, byCard, byTool, cards, tools } from "./catalog.mjs";
 import { createSlot, pictureEntry, eventEntry, NO_NAME } from "./slot.mjs";
 import { repack, hintLevel, isDone } from "./layout.mjs";
-import { appearances, discoveryLevels, variantFlags, seenScenes } from "./data.mjs";
+import { appearances, discoveryLevels, variantFlags, seenScenes, chapterVariants, chapterScenes } from "./data.mjs";
 
 export const LIMITS = Object.freeze({
   tokens: 99999, stars: cards.reduce((n,c) => n+c.stars,0),
@@ -133,7 +133,7 @@ export function setAlias(s,c,value) {
   setNamed(s,c,true);
   if (id !== c.actor) setNamed(s,byLevel.get("1-1"),true);
 }
-export function setLevel(s,c,on) {
+export function setLevel(s,c,on,navigate=true) {
   const char = s.characters.get(c.actor);
   char.flags = mask(char.flags,2,on);
   for (const key of symbols(c)) setFlag(s,key,on);
@@ -141,7 +141,7 @@ export function setLevel(s,c,on) {
   if (on) {
     setChapterState(s,c.chapter,2);
     if (c.chapter > 1) setFlag(s, "FLAG_World" + c.chapter + "_Begin", true);
-    if (c.chapter !== 1 || c.id !== "1-1") {
+    if (navigate && c.id !== "1-1") {
       enableNavigation(s);
     }
     const pic = ensurePicture(s,c);
@@ -355,28 +355,86 @@ export function completeEverything(s) {
   for (const key of [...variantFlags, ...seenScenes]) setFlag(s,key,true);
   for (const key of ["FLAG_KasaDori_Open","FLAG_MicroKumoMushi_OpenW2","IsSensorCollectionOpened",
                      "FLAG_UMA_FindFirstOverlap","Tsuchinoko_Achieve"]) setFlag(s,key,true);
-  for (const card of cards) {
-    const row=s.achievements.get(card.id);
-    // Existing completed entries can have the detailed bit without a prediction.
-    row.flags |= 18;
-    if (card.target) {
-      const count=row.info.get("ClearCount");
-      count.value=Math.max(count.value,card.target);
-    }
-  }
   s.stats.fill(LIMITS.records);
-  for (const course of courses) {
-    const level=s.levels[course.slot];
+  maximizeLevels(s,courses);
+}
+
+function maximizeLevels(s,list) {
+  for (const c of list) {
+    for (const [id] of c.entries) {
+      const row=s.achievements.get(id);
+      // Some earned entries have the detailed hint bit without a prediction.
+      row.flags |= 18;
+      const target=byCard.get(id).target;
+      if (target) {
+        const count=row.info.get("ClearCount");
+        count.value=Math.max(count.value,target);
+      }
+    }
+    const level=s.levels[c.slot];
     level.life=10;
     level.visits=100;
-    if (course.requires.length) {
+    if (courseEventReady(s,c)) {
       level.other=100;
-      // The book records whether it has shown the event icon independently
-      // of both visit counters and the discoveries that unlocked the event.
-      ensurePicture(s,course).flags |= 0x20;
+      ensurePicture(s,c).flags |= 0x20;
     }
   }
 }
+
+// A discovery belongs to its book entry, even if it was earned elsewhere.
+export function chapterPlan(s,numbers) {
+  const chosen=new Set(numbers);
+  for (const n of chosen) integer(n,1,chapters.length,"Chapter");
+  const list=courses.filter(c=>chosen.has(c.chapter));
+  const required=new Set();
+  const pending=[];
+  for (const c of list) {
+    const missing=c.requires.filter(id=>!chosen.has(byCard.get(id).course.chapter) &&
+      !isDone(s.achievements.get(id)));
+    if (missing.length) pending.push(c.id);
+    for (const id of missing) required.add(id);
+  }
+  return {chosen,list,pending,required:[...required]};
+}
+
+const chapterMilestones = {
+  1:["FLAG_Opening_End","FLAG_WiseMan_FirstMeeting","FLAG_GuwaGuwaDori_Tutorial_Page","FLAG_GuwaGuwaDori_Tutorial_End"],
+  2:["FLAG_KasaDori_Open"],
+  9:["FLAG_MicroWatageSan_OpenW1","FLAG_MicroKumoMushi_OpenW2"],
+  10:["FLAG_World10_Rotator","FLAG_World10_MoonDemo","FLAG_World10_MoonCamera","FLAG_ReturnEnding_World10"],
+  11:["FLAG_WorldShow_W11_12","FLAG_World1112_Open"],
+  12:["FLAG_WorldShow_W11_12","FLAG_World1112_Open"]
+};
+
+export function completeChapters(s,numbers,{includeRequired=false,navigation=false}={}) {
+  const {chosen,list,required}=chapterPlan(s,numbers);
+  check(list.length,"Select at least one chapter.");
+  if (chosen.has(1) || navigation) enableNavigation(s);
+  for (const n of chosen) {
+    setFlag(s,"FLAG_World"+n+"_Clear",true);
+    for (const keys of [chapterVariants[n],chapterScenes[n],chapterMilestones[n]]) {
+      for (const key of keys ?? []) setFlag(s,key,true);
+    }
+  }
+  if (list.some(c=>c.requires.length)) {
+    for (const key of ["IsEnableExtraMode","FLAG_EventTutorial_World",...chapterScenes[0]]) setFlag(s,key,true);
+  }
+  for (const c of list) {
+    setLevel(s,c,true,false);
+    setCleared(s,c,true);
+    setNamed(s,c,true);
+    setCourseFlowers(s,c,true);
+    ensurePicture(s,c).flags |= 4;
+  }
+  const ids=list.flatMap(c=>c.entries.map(entry=>entry[0]));
+  changeDiscoveries(s,ids,{done:true,hint:2});
+  if (includeRequired && required.length) {
+    for (const id of required) setLevel(s,byCard.get(id).course,true,false);
+    changeDiscoveries(s,required,{done:true});
+  }
+  maximizeLevels(s,list);
+}
+
 export function newBook(preset = "start", now = Date.now()) {
   const s = createSlot(now);
   if (preset === "open") unlockLevels(s);

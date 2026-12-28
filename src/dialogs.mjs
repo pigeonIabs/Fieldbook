@@ -1,8 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { desktop } from "./desktop.mjs";
 import { icon } from "./art.mjs";
+import { chapters, courses, byCard } from "./catalog.mjs";
+import { chapterPlan, hasFlag } from "./editor.mjs";
+import { isDone } from "./layout.mjs";
 import { TITLE_ID } from "./slot.mjs";
 import { esc, fmt, btn, dialog, note } from "./ui.mjs";
+
+export function chapterPicker(s,current) {
+  const rows=chapters.map(({number,name})=>{
+    const entries=courses.filter(c=>c.chapter===number).flatMap(c=>c.entries);
+    const done=entries.filter(([id])=>isDone(s.achievements.get(id))).length;
+    return `<label><input type="checkbox" name="chapter" value="${number}" ${current===number?"checked":""}>
+      <span>${number}. ${esc(name)}</span><small>${done}/${entries.length}</small></label>`;
+  }).join("");
+  return dialog("100% Chapters",`<div class="stack">
+    <p>Complete each chapter’s story and levels, name every creature, collect all flowers and discoveries, reveal both hints, and max out hearts and visits.</p>
+    <div class="line-label"><b>Discoveries by chapter</b><button class="link" data-action="pick-all">Select all</button></div>
+    <div class="chapter-picks">${rows}</div>
+    <p id="chapter-total" role="status"></p>
+    <label class="chapter-option" id="chapter-extras" hidden><input type="checkbox" id="outside-events"><span></span></label>
+    <label class="chapter-option" id="chapter-access" hidden><input type="checkbox" id="chapter-navigation"><span>Enable Contents by setting the Wildwoods story-clear flag. Without it, the game may block access to later chapters.</span></label>
+    </div>`,btn("close","Cancel")+btn("apply-chapters","Complete selected","check","primary","","disabled"),"chapter-picker");
+}
+
+export function selectedChapters(modal) {
+  return Array.from(modal.querySelectorAll('input[name="chapter"]:checked'),input=>Number(input.value));
+}
+
+export function updateChapterPicker(modal,s) {
+  const {chosen,list,required,pending}=chapterPlan(s,selectedChapters(modal));
+  const count=chosen.size;
+  const sum=fn=>fmt(list.reduce((n,c)=>n+fn(c),0));
+  const total=modal.querySelector("#chapter-total");
+  total.textContent=count ? `${list.length} levels · ${sum(c=>c.entries.length)} discoveries · ${sum(c=>c.flowers)} flowers` : "Choose at least one chapter.";
+  const extras=modal.querySelector("#chapter-extras");
+  extras.hidden=!required.length;
+  extras.querySelector("input").checked=false;
+  const sources=[...new Set(required.map(id=>byCard.get(id).course.id))];
+  const names=new Intl.ListFormat("en");
+  extras.querySelector("span").textContent=`Also open ${names.format(sources)} and award ${required.length} missing ${required.length===1?"discovery":"discoveries"} to unlock ${pending.length===1?"the event":"events"} in ${names.format(pending)}.`;
+  const access=modal.querySelector("#chapter-access");
+  access.hidden=!count || chosen.has(1) || hasFlag(s,"FLAG_World1_Clear");
+  if (access.hidden) access.querySelector("input").checked=false;
+  modal.querySelector('[data-action="pick-all"]').textContent=count===chapters.length?"Clear selection":"Select all";
+  const apply=modal.querySelector('[data-action="apply-chapters"]');
+  apply.disabled=!count;
+  apply.textContent=count ? "Complete "+count+(count===1?" chapter":" chapters") : "Complete selected";
+}
 
 export function makeNew(book,empty = false) {
   const options = [
@@ -55,6 +100,8 @@ export function downloaded() {
 export function help(book) {
   return dialog("Using Fieldbook",`<div class="stack help-copy">
     <p>Fieldbook runs offline. Open a Lichii save or drop it here to edit a copy.</p>
+    <h3>100% Chapters</h3>
+    <p>Choose one or more chapters from Levels or Story. The picker lists any event requirements in other chapters separately. Tokens, tools and player records stay unchanged. Undo reverses the entire selection.</p>
     <h3>100% Everything</h3>
     <p>One click completes all chapters, levels, discoveries, events and endings, reveals all hints and unlocks all tools. It marks discovery event icons and known one-time chapter scenes as seen. It maximizes Tokens, stars, both flower balances, hearts, visits and all eight player records. Your nicknames, controls, favorites, HUD layout and playtime stay intact. Undo reverses the whole edit. Save a copy to use it in the game.</p>
     <h3>Starting with an empty slot</h3>
@@ -68,7 +115,7 @@ export function help(book) {
     <p><kbd>Ctrl F</kbd> Search &nbsp; <kbd>Page Up / Down</kbd> Change level</p>
     ${desktop?'<p>A replacement automatically creates a dated backup beside the old file.</p>':""}
     <p class="muted">Independent editor for the v1 Slot00 format, tested with game v1.0.2. No game software, account or internet connection required. Session history is kept in memory only.</p>
-    <p>Fieldbook 1.0.0 · © 2026 Fieldbook contributors</p>
+    <p>Fieldbook 1.0.1 · © 2026 Fieldbook contributors</p>
     <p class="muted">Independent save editor for Yoshi and the Mysterious Book. Unaffiliated with Nintendo or Lichii. You may modify and redistribute Fieldbook under AGPL-3.0-only. Provided without warranty. See the release for matching source.</p>
     <div class="buttons wrap">${btn("licenses","Licenses","","outline")}${desktop && book.source?btn("original","Save original copy…","","outline"):""}</div>
   </div>`,btn("close","Got it","","primary"));

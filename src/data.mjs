@@ -93,70 +93,102 @@ export const discoveryLevels = {
   PansySan_SeaWater: "3-2",
 };
 
-// Additional symbols and optional variants that can appear in existing saves.
-export const variantFlags = [
-  "FLAG_Appear_GuwaGuwaDori",
-  "FLAG_Appear_GuwaGuwaDori_A",
-  "FLAG_Appear_GuwaGuwaDori_B",
-  "FLAG_Appear_GuwaGuwaDori_D",
-  "FLAG_Appear_GuwaGuwaDori_E",
-  "FLAG_Appear_GuwaGuwaDori_E2",
-  "FLAG_Appear_GuwaGuwaDori_F",
-  "FLAG_Appear_GuwaGuwaDori_G",
-  "FLAG_Appear_GuwaGuwaDori_LowF",
-  "FLAG_Appear_Heyho",
-  "FLAG_Appear_HirariSan_Green",
-  "FLAG_Appear_HirariSan_Purple",
-  "FLAG_Appear_HoyaBoya",
-  "FLAG_Appear_Karugamo",
-  "FLAG_Appear_KasaDori_Kid",
-  "FLAG_Appear_KumoMushi",
-  "FLAG_Appear_PansySan_Big",
-  "FLAG_Appear_PansySan_LightBlue",
-  "FLAG_Appear_PansySan_Pink",
-  "FLAG_Appear_PansySan_Purple",
-  "FLAG_Appear_PansySan_Small",
-  "FLAG_Appear_PuchiPakkun",
-  "FLAG_Appear_PuchiPuchiKun",
-  "FLAG_Appear_Slime",
-  "FLAG_Appear_WatageSan"
-];
+// Group map symbols and one-time notices by the chapter where they appear.
+export const chapterVariants = {
+  1: [
+    "FLAG_Appear_GuwaGuwaDori",
+    "FLAG_Appear_GuwaGuwaDori_A",
+    "FLAG_Appear_GuwaGuwaDori_B",
+    "FLAG_Appear_GuwaGuwaDori_D",
+    "FLAG_Appear_GuwaGuwaDori_E",
+    "FLAG_Appear_GuwaGuwaDori_E2",
+    "FLAG_Appear_GuwaGuwaDori_F",
+    "FLAG_Appear_GuwaGuwaDori_G",
+    "FLAG_Appear_GuwaGuwaDori_LowF",
+    "FLAG_Appear_PansySan_Big",
+    "FLAG_Appear_PansySan_LightBlue",
+    "FLAG_Appear_PansySan_Pink",
+    "FLAG_Appear_PansySan_Purple",
+    "FLAG_Appear_PansySan_Small",
+    "FLAG_Appear_WatageSan"
+  ],
+  2: [
+    "FLAG_Appear_HirariSan_Green",
+    "FLAG_Appear_HirariSan_Purple",
+    "FLAG_Appear_KasaDori_Kid",
+    "FLAG_Appear_KumoMushi",
+    "FLAG_Appear_PuchiPuchiKun"
+  ],
+  4: [
+    "FLAG_Appear_Heyho"
+  ],
+  6: [
+    "FLAG_Appear_Karugamo"
+  ],
+  8: [
+    "FLAG_Appear_PuchiPakkun"
+  ],
+  10: [
+    "FLAG_Appear_HoyaBoya",
+    "FLAG_Appear_Slime"
+  ]
+};
 
-// Persistent one-time notices and scene outcomes. Camera switches and
-// temporary triggers do not indicate that a scene has finished.
-export const seenScenes = [
-  "FLAG_ZoomIn_First",
-  "FLAG_World_NewWorldExist",
-  "FLAG_EventTutorialCourse_In",
-  "MES_2ndRound_FirstCourseIn",
-  "FLAG_AwaAwaKaeru_BeFruity",
-  "FLAG_AwaAwaKaeru_OpenDemo",
-  "MES_World_AwaAwaKaeru_000",
-  "MES_World_AwaAwaKaeru_001",
-  "MES_World_GuwaGuwaDori_LowF",
-  "MES_World_PansySan_Purple",
-  "MES_World_PansySan_LightBlue",
-  "MES_World_PansySan_Pink",
-  "MES_World_PansySan_Fruit",
-  "MES_World_PansySan_MakeCorolla",
-  "MES_World_PansySan_ReceiveCorolla",
-  "MES_World_HirariSan_Purple_Discovery",
-  "FLAG_AppearDemoEnd_TsuttsukiSan",
-  "DaidaraBotchi_IsStand",
-  "MES_World_KasaDori_000",
-  "MES_World_Kurumi_000",
-  "MES_World_FaceRock_000",
-  "FLAG_KiseiMushiDemo_End",
-  "FLAG_ChuSanDemo_End",
-  "FLAG_DorishishiDemo_End",
-  "FLAG_Karugamo_AppearDemo",
-  "FLAG_GokurakuCho_AppearDemo",
-  "FLAG_SunaAnko_Pause",
-  "FLAG_MicroWatageSan_ClearDemo",
-  "FLAG_MicroKumoMushi_ClearDemo",
-  "FLAG_BaneBatta_ClearDemo",
-  "FLAG_MekiMekiSan_ClearDemo",
-  "FLAG_MicroNomozu_Demo",
-  "FLAG_KyuChanMoonRotation",
-  "FLAG_KyuChanMoonRotation_Reference"
-];
+export const variantFlags = Object.values(chapterVariants).flat();
+
+// Key 0 is shared across the book. Leave camera switches and transient
+// triggers alone when marking scenes as seen.
+export const chapterScenes = {
+  0: [
+    "FLAG_ZoomIn_First",
+    "FLAG_World_NewWorldExist",
+    "FLAG_EventTutorialCourse_In",
+    "MES_2ndRound_FirstCourseIn"
+  ],
+  1: [
+    "FLAG_AwaAwaKaeru_BeFruity",
+    "FLAG_AwaAwaKaeru_OpenDemo",
+    "MES_World_AwaAwaKaeru_000",
+    "MES_World_AwaAwaKaeru_001",
+    "MES_World_GuwaGuwaDori_LowF",
+    "MES_World_PansySan_Purple",
+    "MES_World_PansySan_LightBlue",
+    "MES_World_PansySan_Pink",
+    "MES_World_PansySan_Fruit",
+    "MES_World_PansySan_MakeCorolla",
+    "MES_World_PansySan_ReceiveCorolla"
+  ],
+  2: [
+    "MES_World_HirariSan_Purple_Discovery",
+    "FLAG_AppearDemoEnd_TsuttsukiSan",
+    "DaidaraBotchi_IsStand",
+    "MES_World_KasaDori_000",
+    "MES_World_Kurumi_000",
+    "MES_World_FaceRock_000"
+  ],
+  4: [
+    "FLAG_KiseiMushiDemo_End",
+    "FLAG_ChuSanDemo_End",
+    "FLAG_DorishishiDemo_End"
+  ],
+  6: [
+    "FLAG_Karugamo_AppearDemo",
+    "FLAG_GokurakuCho_AppearDemo"
+  ],
+  7: [
+    "FLAG_SunaAnko_Pause"
+  ],
+  9: [
+    "FLAG_MicroWatageSan_ClearDemo",
+    "FLAG_MicroKumoMushi_ClearDemo",
+    "FLAG_BaneBatta_ClearDemo",
+    "FLAG_MekiMekiSan_ClearDemo",
+    "FLAG_MicroNomozu_Demo"
+  ],
+  10: [
+    "FLAG_KyuChanMoonRotation",
+    "FLAG_KyuChanMoonRotation_Reference"
+  ]
+};
+
+export const seenScenes = Object.values(chapterScenes).flat();

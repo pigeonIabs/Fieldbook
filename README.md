@@ -15,6 +15,8 @@ Fieldbook lets you edit existing save files or create new ones for *Yoshi and th
 | Player | Tokens, stars, flower balances, records, colors and controls |
 | Tools | 52 inventions, four badges, favorites and HUD placement |
 
+**100% Chapters** lets you complete one or more chapters from Levels or Story. It includes level clears, creature names, discoveries, both hints, flowers and chapter story progress. You can opt into event requirements from other chapters.
+
 **All levels open** unlocks every level with zero discoveries. **100% Everything** completes the book, reveals all hints, unlocks every tool and maximizes resources and records. It also marks discovery event icons and known one-time chapter scenes as seen. One **Undo** reverses the edit.
 
 ## Usage

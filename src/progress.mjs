@@ -113,7 +113,8 @@ export function flagDetail(s,id) {
 export function story(s,u,t) {
   const sections = [["chapters","Chapters"],["flags","Milestones"],["events","Events"],["advanced","Advanced"]];
   const head = `<section class="sheet padded">${sectionHead("Book progress",t.open+(t.open===1?" level open · ":" levels open · ")+t.cleared+" cleared · "+fmt(t.done)+" of "+fmt(cards.length)+" discoveries",btn("finish","Complete book","sparkle","primary"))}
-    <div class="buttons wrap">${btn("unlock-all","Unlock all levels","unlock","mint compact")}
+    <div class="buttons wrap">${btn("pick-chapters","100% Chapters…","check","mint compact")}
+      ${btn("unlock-all","Unlock all levels","unlock","mint compact")}
       ${btn("clear-all","Mark levels cleared","check","outline compact")}
       ${btn("name-all","Name all creatures","pencil","outline compact")}
       ${btn("finish-story","Finish story","story","outline compact")}</div>

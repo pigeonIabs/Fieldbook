@@ -83,7 +83,7 @@ export function header(book) {
 export function statusBar(book,t) {
   return `<span>${book.dirty?"Unsaved changes":book.source?"Saved file":"New save"}</span>
     <span>${fmt(book.bytes.length)} bytes</span><span>${t.cleared} / 71 cleared</span>
-    <span>${fmt(t.done)} / 1,637 discoveries</span><span>Fieldbook 1.0.0</span>`;
+    <span>${fmt(t.done)} / 1,637 discoveries</span><span>Fieldbook 1.0.1</span>`;
 }
 export function nav(u,t) {
   const list = [["levels","Levels"],["story","Story"],["player","Player"],["tools","Tools"]];
@@ -121,7 +121,9 @@ export function rail(s,u,t) {
   }).join("");
   return `<div class="rail-top">${search("levels-search",searchTerm,"Find level or chapter")}
     </div><div id="index-list">${results || blank("No levels found")}</div>
-    <div class="rail-foot"><span>${t.open}/71 open</span>${btn("unlock-all",t.open===courses.length && chapters.every(ch=>chapterState(s,ch.number)===2) ? "All unlocked" : "Unlock all levels",
+    <div class="rail-foot">
+      ${btn("pick-chapters","100% Chapters…","check","outline compact pick-button",u.level.split("-")[0])}
+      <span>${t.open}/71 open</span>${btn("unlock-all",t.open===courses.length && chapters.every(ch=>chapterState(s,ch.number)===2) ? "All unlocked" : "Unlock all levels",
        "unlock","outline compact","",t.open===courses.length && chapters.every(ch=>chapterState(s,ch.number)===2) ? "disabled":"")}
     </div>`;
 }
