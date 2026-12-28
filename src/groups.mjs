@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Entries in each set share a single special page. Save IDs only.
+export const groups = [
+  ["BudoBachi_BeehiveEat", "BudoBachi_RestFlower", "BudoBachi_DiePurple"],
+  ["BukuBukuUo_BreakEgg", "BukuBukuUo_GetBaby", "BukuBukuUo_GetBabyAll", "BukuBukuUo_BackHome"],
+  ["GuwaGuwaDori_SongSub1", "GuwaGuwaDori_SongSub2", "GuwaGuwaDori_Song"],
+  ["GuwaGuwaDori_FreePerformance", "GuwaGuwaDori_AutoPlaySong", "GuwaGuwaDori_SongSub4", "GuwaGuwaDori_YoshiSong"],
+  ["HirariSan_PileUp", "HirariSan_PileUp2"],
+  ["HugHugSo_Extend1", "HugHugSo_Extend2", "HugHugSo_TakeHome", "HugHugSo_ExtendMAX"],
+  ["HyotanSan_TwoWayJar", "HyotanSan_BeautifulJar", "HyotanSan_UglyJar", "HyotanSan_Mural"],
+  ["ItaTsumuri_Trick", "ItaTsumuri_ComboTrick", "ItaTsumuri_HighComboTrick", "ItaTsumuri_ScrewDive"],
+  ["Karugamo_Caught", "Karugamo_MadeFlowerCrown", "Karugamo_FollowAhodori"],
+  ["KasaDori_GuideButterfly3", "KasaDori_GuideButterfly2", "KasaDori_GuideButterfly1"],
+  ["KiteKun_EatFruit", "KiteKun_EatChili", "KiteKun_MachEatChili", "KiteKun_MakeBicolorContrail"],
+  ["KomaBokkuri_WinSumouFirst", "KomaBokkuri_WinSumouSecond", "KomaBokkuri_DefeatYokoduna"],
+  ["KumoMushi_Arrow", "KumoMushi_Flock2", "KumoMushi_Fish", "KumoMushi_Flock3"],
+  ["KuruKuruBatta_EatMineral", "KuruKuruBatta_DiscoverKuruKuruMushiFossil", "KuruKuruBatta_Baby"],
+  ["MakkiSan_Thunder", "MakkiSan_BurntField", "MakkiSan_JumpToHugeHead"],
+  ["MushitoriSo_GrowHalf", "MushitoriSo_BreakKurumi", "MushitoriSo_PullRock", "MushitoriSo_EatYoshi"],
+  ["PansySan_Filled", "PansySan_Grown", "PansySan_GrownPansySanTree"],
+  ["PuchiPakkun_EatSeed", "PuchiPakkun_EatenChild", "PuchiPakkun_GrownUp", "PuchiPakkun_MakeGenerateFlower"],
+  ["PuchiPuchiKun_JustJump", "PuchiPuchiKun_JustJumpTwice", "PuchiPuchiKun_JustJumpThreeTimes", "PuchiPuchiKun_JustJumpFourTimes"],
+  ["Slime_MakeWingHead", "Slime_MakeBeakHead", "Slime_MakeWingBeak", "Slime_MakeWingBeakHead"],
+  ["TsuttsukiSan_ThrowTarget", "TsuttsukiSan_Point16", "TsuttsukiSan_Point20"],
+  ["Unbaba_Stick", "Unbaba_StickSizeUp", "Unbaba_StickSizeUp3"],
+];

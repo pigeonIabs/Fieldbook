@@ -1,0 +1,14 @@
+{
+  "name": "fieldbook-slot-editor",
+  "version": "1.0.0",
+  "description": "An offline save editor for Yoshi and the Mysterious Book",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "build": "windows\\build.cmd"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

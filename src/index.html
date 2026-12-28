@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202327">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fieldbook · Save editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23125243'/%3E%3Cpath fill='%23d2ee91' d='M19 32Q12 28 5 29V11Q12 10 19 15ZM21 32Q28 28 35 29V11Q28 10 21 15ZM19 12Q13 5 28 3Q28 13 19 12'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#panel">Skip to editor</a>
+<div id="app">
+  <header id="header"></header>
+  <div class="workspace">
+    <div id="tabs"></div>
+    <div id="pages">
+      <aside id="index" aria-label="Level index"></aside>
+      <main id="panel" tabindex="-1"></main>
+    </div>
+  </div>
+  <footer id="status"></footer>
+</div>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div id="drop" hidden>Drop Slot00 here to edit a copy</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="open-file" hidden>
+<noscript>Enable JavaScript to run Fieldbook locally. Your save stays on your device.</noscript>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
