@@ -16,11 +16,13 @@ function fromB64(str) {
   return out;
 }
 export function send(message, bytes) {
-  if (!desktop || pending) return;
+  if (!desktop || pending) return false;
   if (bytes) message += "\n" + toB64(bytes);
   pending = true;
   bridge.postMessage(message);
+  return true;
 }
+export function detach() { bridge?.postMessage("detach"); }
 export function modified(value) {
   const next = !!value;
   if (!bridge || next === lastDirty) return;
@@ -38,6 +40,7 @@ export function connect(receive) {
     const n2 = n1 < 0 ? -1 : raw.indexOf("\n", n1 + 1);
     const name = n1 < 0 ? undefined : n2 < 0 ? raw.slice(n1 + 1) : raw.slice(n1 + 1, n2);
     const value = n2 < 0 ? undefined : raw.slice(n2 + 1);
+    if (action === "managed") return receive(action,name,fromB64(value));
     if (action === "file") receive(action, new File([value ? fromB64(value) : new Uint8Array()], name));
     else receive(action, name, value);
   });

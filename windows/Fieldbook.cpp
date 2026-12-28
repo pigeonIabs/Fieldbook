@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Fieldbook for Windows. All editor logic and compressed assets are embedded in this executable.
-// Zero-STL, zero-exception Win32 host for minimal size and instant native file operations.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -11,13 +10,22 @@
 #include <compressapi.h>
 #include <objbase.h>
 #include <WebView2.h>
+#include <shlobj.h>
+#include <tlhelp32.h>
+#include <filesystem>
+#include <cstdio>
+#include <algorithm>
+#include <map>
+#include <memory>
+#include <vector>
+#include <string>
 
 namespace {
 
 constexpr DWORD kLimit = 16 * 1024 * 1024;
 constexpr UINT kDispatch = WM_APP + 1;
-constexpr wchar_t kTitle[] = L"Fieldbook   —   Save editor";
-constexpr wchar_t kDirtyTitle[] = L"* Fieldbook   —   Save editor";
+constexpr wchar_t kTitle[] = L"Fieldbook: Yoshi and the Mysterious Book Save File Editor";
+constexpr wchar_t kDirtyTitle[] = L"* Fieldbook: Yoshi and the Mysterious Book Save File Editor";
 
 HWND gWindow = nullptr;
 ICoreWebView2Controller* gController = nullptr;
@@ -274,9 +282,15 @@ bool pickFile(bool save, bool original, wchar_t* outPath, DWORD cap, const wchar
     return true;
 }
 
-bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOut, DWORD statusCap, const wchar_t*& err) {
+bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOut, DWORD statusCap, const wchar_t*& err,
+                      const Bytes* snapshot = nullptr, bool existed = false) {
     DWORD attr = GetFileAttributesW(dest);
     bool exists = attr != INVALID_FILE_ATTRIBUTES;
+    // Direct writes require an exact match with the version already backed up.
+    if (snapshot && exists != existed) {
+        err = L"The destination changed. Reopen the save manager and check the slot.";
+        return false;
+    }
     Bytes before;
     if (exists) {
         if (attr & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_READONLY)) {
@@ -284,11 +298,15 @@ bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOu
             return false;
         }
         if (!readFileBytes(dest, before, err)) return false;
+        if (snapshot && !before.equals(snapshot->ptr, snapshot->len)) {
+            err = L"The save changed on disk. Reopen it before saving.";
+            return false;
+        }
         if (before.equals(bytes.ptr, bytes.len)) {
             lstrcpynW(statusOut, L"Already up to date", statusCap);
             return true;
         }
-        if (gLastInput[0] && sameFile(gLastInput, dest) && !before.equals(gLastBytes, gLastLen)) {
+        if (!snapshot && gLastInput[0] && sameFile(gLastInput, dest) && !before.equals(gLastBytes, gLastLen)) {
             err = L"This file changed since it was opened. Reopen it or save a copy elsewhere.";
             return false;
         }
@@ -334,8 +352,8 @@ bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOu
         return false;
     }
     if (exists) {
-        if (!CopyFileW(dest, backup.ptr, TRUE) ||
-            !readFileBytes(backup.ptr, checkBak, err) || !checkBak.equals(before.ptr, before.len) ||
+        if ((!snapshot && (!CopyFileW(dest, backup.ptr, TRUE) ||
+            !readFileBytes(backup.ptr, checkBak, err) || !checkBak.equals(before.ptr, before.len))) ||
             !readFileBytes(dest, checkDest, err) || !checkDest.equals(before.ptr, before.len)) {
             DeleteFileW(temp.ptr);
             err = L"The file changed or the backup failed. The editor stopped before replacing the save.";
@@ -352,7 +370,7 @@ bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOu
         return false;
     }
 
-    if (exists) {
+    if (exists && !snapshot) {
         const wchar_t* bname = baseName(backup.ptr);
         lstrcpynW(statusOut, L"Backup saved as ", statusCap);
         DWORD used = lstrlenW(statusOut);
@@ -363,8 +381,13 @@ bool saveFileVerified(const wchar_t* dest, const Bytes& bytes, wchar_t* statusOu
     return true;
 }
 
+#include "Lichii.h"
+
 void handleMessage(const wchar_t* msg) {
+    if (lstrcmpW(msg,L"detach")==0) { lichii::selected.reset(); return; }
+    if (wcsncmp(msg, L"manager:", 8) == 0) { lichii::dispatch(msg + 8); return; }
     if (lstrcmpW(msg, L"ready") == 0) {
+        lichii::dispatch(L"startup");
         if (gStartup[0]) openFile(gStartup);
         return;
     }
@@ -397,7 +420,7 @@ void handleMessage(const wchar_t* msg) {
         if (!pickFile(true, isCopy, path.ptr, 32768, err)) { sendError(err); return; }
         if (!path.ptr[0]) { sendMsg(L"cancel"); return; }
         wchar_t status[512]{};
-        if (!saveFileVerified(path.ptr, bytes, status, 512, err)) { sendError(err); return; }
+        if (!lichii::saveAs(path.ptr, bytes, status, 512, err)) { sendError(err); return; }
         copyParentDir(path.ptr, gFolder, 32768);
         if (!isCopy) storeLastFile(path.ptr, bytes.ptr, bytes.len);
 

@@ -1,6 +1,6 @@
 {
   "name": "fieldbook-slot-editor",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "An offline save editor for Yoshi and the Mysterious Book",
   "private": true,
   "type": "module",

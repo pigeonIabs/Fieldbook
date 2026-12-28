@@ -71,6 +71,9 @@ export class Session {
   apply(label, action) {
     const candidate = cloneSlot(this.state);
     action(candidate);
+    return this.replace(label,candidate);
+  }
+  replace(label,candidate) {
     const bytes = encodeSlot(candidate);
     if (equalBytes(this.bytes, bytes)) return false;
     this.undoStack.push({ label, patch: makePatch(this.bytes, bytes) });

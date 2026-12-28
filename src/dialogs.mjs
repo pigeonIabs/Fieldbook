@@ -66,7 +66,7 @@ export function makeNew(book,empty = false) {
 const portableInstructions = `<ol class="instructions">
     <li>Close the game in Lichii. Right-click its library entry and open its save data location.</li>
     <li>${desktop?"Choose Save as and select this folder.":"Copy your download there."} Use the exact filename <code>Slot00</code>, with no extension or added number.</li>
-    <li>Start the game and select the first save slot.</li></ol>`;
+    <li>Start the game with the selected profile.</li></ol>`;
 export function exportDialog(book,t,canInstall) {
   const changes = [
     ["Levels open","open",71],["Levels cleared","cleared",71],["Discoveries","done",1637],
@@ -83,7 +83,7 @@ export function exportDialog(book,t,canInstall) {
     <details><summary>Where does Slot00 go?</summary>${portableInstructions}</details>
     ${book.source?btn("original",desktop?"Save original copy…":"Download unedited copy",desktop?"save":"download","outline compact"):""}
     ${canInstall?`<p class="muted">You can also choose the game’s folder and write the file directly with a verified backup.</p>`:""}
-  </div>`,desktop?btn("close","Close","","outline")+btn("export","Save as…","save","primary"):(canInstall?btn("install-info","Save to folder","open","outline"):"")+btn("download","Download Slot00","download","primary"));
+  </div>`,desktop?btn("close","Close","","outline")+btn("save-as","Save as…","save","primary"):(canInstall?btn("install-info","Save to folder","open","outline"):"")+btn("download","Download Slot00","download","primary"));
 }
 export function installInfo() {
   return dialog("Save to Lichii folder",`<div class="stack"><p>Close the game, then select the save directory whose name is</p>
@@ -106,16 +106,17 @@ export function help(book) {
     <p>One click completes all chapters, levels, discoveries, events and endings, reveals all hints and unlocks all tools. It marks discovery event icons and known one-time chapter scenes as seen. It maximizes Tokens, stars, both flower balances, hearts, visits and all eight player records. Your nicknames, controls, favorites, HUD layout and playtime stay intact. Undo reverses the whole edit. Save a copy to use it in the game.</p>
     <h3>Starting with an empty slot</h3>
     <p>Choose <b>New → All levels open</b> to keep the discoveries for yourself. <b>Complete book</b> also awards discoveries, tools and story progress. Edit coin and flower balances under Player.</p>
-    <h3>Playing your save</h3>${portableInstructions}
+    ${desktop?'<h3>Lichii saves</h3><p>Stop the game, choose <b>Lichii</b>, a profile and a slot. Edit it or choose <b>Use current edits</b>. Press <b>Save</b> to make the slot active. To restore a backup, open the .bak file and use the same steps.</p>':""}
+    <h3>Manual installation</h3>${portableInstructions}
     <h3>Discovery controls</h3>
     <p>Check an entry to earn its stars. The action descriptions are short, independent labels. Hover a description to see its save identifier. Use Details beside the level name to edit visits and names.</p>
     <p>Use <b>Bulk edit</b> for a level, chapter or book. Unchecking a discovery clears its location and bookmark. Its hint setting stays.</p>
     <h3>Keyboard</h3>
     <p><kbd>Ctrl O</kbd> Open &nbsp; <kbd>Ctrl S</kbd> Save &nbsp; <kbd>Ctrl Z</kbd> Undo &nbsp; <kbd>Ctrl Y</kbd> Redo</p>
     <p><kbd>Ctrl F</kbd> Search &nbsp; <kbd>Page Up / Down</kbd> Change level</p>
-    ${desktop?'<p>A replacement automatically creates a dated backup beside the old file.</p>':""}
+    ${desktop?'<p>Use Lichii → Settings to change the automatic backup folder. Ctrl Shift S saves a separate copy.</p>':""}
     <p class="muted">Independent editor for the v1 Slot00 format, tested with game v1.0.2. No game software, account or internet connection required. Session history is kept in memory only.</p>
-    <p>Fieldbook 1.0.1 · © 2026 Fieldbook contributors</p>
+    <p>Fieldbook 1.1.0 · © 2026 Fieldbook contributors</p>
     <p class="muted">Independent save editor for Yoshi and the Mysterious Book. Unaffiliated with Nintendo or Lichii. You may modify and redistribute Fieldbook under AGPL-3.0-only. Provided without warranty. See the release for matching source.</p>
     <div class="buttons wrap">${btn("licenses","Licenses","","outline")}${desktop && book.source?btn("original","Save original copy…","","outline"):""}</div>
   </div>`,btn("close","Got it","","primary"));

@@ -66,24 +66,26 @@ export function flagRow(s,[id,name]) {
 export function pageTitle(over,title,detail) {
   return `<div class="page-title"><h1>${esc(title)}</h1><span>${esc(detail)}</span></div>`;
 }
-export function header(book) {
+export function header(book,destination) {
   const a = book.undoStack.at(-1), b = book.redoStack.at(-1);
   return `${!desktop?'<strong class="brand">Fieldbook</strong>':""}
     ${btn("new","New","file","plain","","title='New save (Ctrl+N)'")}
     ${btn("open","Open…","open","plain","","title='Open a save (Ctrl+O)'")}
-    ${btn("export",desktop?"Save as…":"Export save","save","plain","","title='Save a copy (Ctrl+S)'")}
+    ${desktop?btn("manager","Lichii","layers","plain","","title='Manage Lichii saves and backups'"):""}
+    ${destination?btn("export","Save · Slot "+destination.slot,"save","outline","","title='Save directly to Lichii (Ctrl+S)'")+btn("save-as","Save as…","","plain","","title='Save a copy (Ctrl+Shift+S)'"):btn("export",desktop?"Save as…":"Export save","save","plain","","title='Save a copy (Ctrl+S)'")}
     <i class="divider"></i>
     ${small("undo",a ? "Undo " + a.label : "Undo","undo","",a ? "" : "disabled")}
     ${small("redo",b ? "Redo " + b.label : "Redo","redo","",b ? "" : "disabled")}
     ${desktop?btn("review","Changes…","","review","","title='Review changes since opening the file'"):""}
-    <div class="file-status">${book.source?esc(book.source):"New Slot00"}${book.dirty?" *":""}</div>
+    <div class="file-status">${destination?esc(destination.name):book.source?esc(book.source):"New Slot00"}${book.dirty?" *":""}</div>
+    ${btn("reset",destination?"Reset slot":"Reset","reset","plain","","title='"+(destination?"Reset the selected slot":"Reset the editor to a fresh save")+"'")}
     ${btn("everything","100% Everything","","everything","","title='Complete all progress and hints, unlock all tools, and max resources, hearts, visits and records. Undo with Ctrl+Z.'")}
     ${small("help","Help and shortcuts","help")}`;
 }
 export function statusBar(book,t) {
   return `<span>${book.dirty?"Unsaved changes":book.source?"Saved file":"New save"}</span>
     <span>${fmt(book.bytes.length)} bytes</span><span>${t.cleared} / 71 cleared</span>
-    <span>${fmt(t.done)} / 1,637 discoveries</span><span>Fieldbook 1.0.1</span>`;
+    <span>${fmt(t.done)} / 1,637 discoveries</span><span>Fieldbook 1.1.0</span>`;
 }
 export function nav(u,t) {
   const list = [["levels","Levels"],["story","Story"],["player","Player"],["tools","Tools"]];

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { desktop, send, connect, modified } from "./desktop.mjs";
+import { desktop, send, connect, modified, detach } from "./desktop.mjs";
+import { readManager, managerDialog, settingsDialog } from "./manager.mjs";
 import * as ed from "./editor.mjs";
 import * as profile from "./profile.mjs";
 import * as hud from "./hud.mjs";
 import * as pop from "./dialogs.mjs";
 import { courses, chapters, cards, byLevel, byCard, byTool, tools } from "./catalog.mjs";
 import { check, integer } from "./bytes.mjs";
-import { encodeSlot, checkedDecode } from "./slot.mjs";
+import { encodeSlot, checkedDecode, verifiedExport } from "./slot.mjs";
 import { Session, readSave, install, download } from "./files.mjs";
 import { nav, rail, header, statusBar, dialog, btn, esc, note } from "./ui.mjs";
 import { isDone } from "./layout.mjs";
@@ -26,6 +27,82 @@ const defaults = () => ({
   allSearch:false, page:0, storyTab:"chapters", rawQuery:"", rawFilter:"", toolQuery:"", toolFilter:"", place:""
 });
 let u = defaults(), popup = "", busy = false, toastTimer, lastFocus, pendingOpen;
+let manager, profileIndex=0, slot=1, destination=null, requested=null;
+function managerView() {
+  show("manager",managerDialog(manager,profileIndex,slot));
+}
+function managerCommand(cmd) {
+  busy=send("manager:"+cmd);
+}
+function chooseTarget(open) {
+  const profile=manager.profiles[profileIndex];
+  requested={path:profile.path,name:profile.name+" · Slot "+slot,slot};
+  managerCommand((open?"open ":"bind ")+profileIndex+" "+slot);
+}
+let resetRequest=null;
+function prepareReset(fromManager) {
+  if (!fromManager && !destination) {
+    return ask("Reset to a fresh save?","Start over at level 1-1 in the editor. Files on disk stay unchanged until you save. You can undo this reset.","reset-local","","Reset");
+  }
+  const p=fromManager?manager.profiles[profileIndex]:destination;
+  const n=fromManager?slot:destination.slot;
+  const current=destination?.slot===n && destination.path===p.path;
+  resetRequest={fromManager,current,n,name:fromManager?p.name+" · Slot "+n:destination.name};
+  managerCommand("prepare "+(fromManager?profileIndex+" "+n:"current "+destination.token));
+}
+function handleManager(action,data,status) {
+  if (action==="reset-ready") {
+    const r=resetRequest;
+    const where=r.n===Number(status)?"This replaces the active Lichii save.":"Slot "+status+" stays active in Lichii.";
+    const dirty=r.current && book.dirty?" Unsaved edits to this slot will be discarded.":"";
+    const body="Fieldbook will back up any existing save and reset this slot to a fresh start at level 1-1. "+where+dirty;
+    return show("reset-confirm",dialog("Reset "+r.name+"?",`<p>${esc(body)}</p>`,
+      btn(r.fromManager?"manager-view":"close","Cancel")+btn("reset-confirm","Reset slot","","reset-confirm",data)));
+  }
+  if (action==="reset-done") {
+    const r=resetRequest;
+    resetRequest=null;
+    if (data==="current") resetBook(r.bytes,destination.name,destination);
+    else managerCommand("after-reset");
+    showToast(r.name+" reset to a fresh save");
+    return;
+  }
+  if (action==="manager") {
+    const previous=manager?.profiles[profileIndex]?.path;
+    manager=readManager(status);
+    const index=manager.profiles.findIndex(p=>p.path===(previous||destination?.path));
+    profileIndex=Math.max(0,index);
+    const p=manager.profiles[profileIndex];
+    if(data==="refresh" || index<0) slot=p && p.path===destination?.path?destination.slot:p?.active||1;
+    if(destination && !manager.profiles.some(x=>x.path===destination.path)) {
+      destination=null;
+      detach();
+      render();
+    }
+    if (data==="startup") {
+      if(manager.warning) showToast("Check automatic backups in Lichii settings");
+    } else if (popup==="manager-settings") actions["manager-settings"]();
+    else managerView();
+  } else if (action==="managed" || action==="bound") {
+    requested.token=data;
+    if(action==="managed") {
+      const bytes=status.length?status:encodeSlot(ed.newBook());
+      try { resetBook(bytes,status.length?requested.name:null,requested); }
+      catch(e) { destination=null; detach(); render(); throw e; }
+    } else {
+      destination=requested;
+      close(); render();
+      showToast("Save will write to "+destination.name+" in Lichii");
+    }
+    requested=null;
+  } else if (action==="installed") {
+    close();
+    book.source=destination.name;
+    book.saved=book.bytes;
+    render();
+    showToast("Saved to "+destination.name+" · "+data);
+  }
+}
 let sumBytes = null, sumCache = null;
 const getSummary = () => sumBytes === book.bytes ? sumCache : (sumBytes = book.bytes, sumCache = ed.summary(book.state));
 const htmlCache = Object.create(null);
@@ -132,7 +209,7 @@ function render(reset=false) {
   const focus=rememberFocus($("app"));
   const listTop=reset?0:panel.querySelector(".table-scroll")?.scrollTop||0;
   const scroll=reset?0:panel.scrollTop, windowTop=reset?0:window.scrollY;
-  setHtml($("header"),"header",header(book));
+  setHtml($("header"),"header",header(book,destination));
   setHtml($("status"),"status",statusBar(book,t));
   modified(book.dirty);
   setHtml($("tabs"),"tabs",nav(u,t));
@@ -179,8 +256,10 @@ function readInteger(el) {
   check(el.value.trim()!=="" && el.validity.valid,"Enter a whole number from "+el.min+" to "+el.max+".");
   return integer(Number(el.value),Number(el.min),Number(el.max));
 }
-function resetBook(bytes,source) {
+function resetBook(bytes,source,target=null) {
   book.reset(bytes,source);
+  if (!target && destination) detach();
+  destination=target;
   close();
   u=defaults();
   render(true);
@@ -230,7 +309,35 @@ Object.assign(actions,{
   new:()=>show("new",pop.makeNew(book)), preset:id=>resetBook(encodeSlot(ed.newBook(id)),null),
   open:()=>desktop?send("open"):fileInput.click(), "open-confirm":()=>{ resetBook(pendingOpen.bytes,pendingOpen.source); pendingOpen=null; },
   review:()=>show("review",pop.exportDialog(book,getSummary(),false)),
-  export:openExport,
+  manager:()=>managerCommand("refresh"),
+  "manager-cmd":managerCommand,
+  reset:()=>prepareReset(false),
+  "manager-reset":()=>prepareReset(true),
+  "reset-local":()=>{
+    book.replace("Reset save",ed.newBook());
+    close(); u=defaults(); render(true);
+    showToast("Fresh save ready · Ctrl+Z to undo");
+  },
+  "reset-confirm":token=>{
+    resetRequest.bytes=verifiedExport(ed.newBook());
+    busy=send("manager:reset "+token,resetRequest.bytes);
+  },
+  "manager-view":managerView,
+  "manager-slot":id=>{ slot=Number(id); managerView(); modal.querySelector(".game-slot[aria-pressed=true]")?.focus(); },
+  "manager-settings":()=>show("manager-settings",settingsDialog(manager,profileIndex)),
+  "manager-open":()=>book.dirty?ask("Replace unsaved edits?","Opening this save will discard your current edits.","manager-confirm","","Open save"):chooseTarget(true),
+  "manager-confirm":()=>chooseTarget(true),
+  "manager-bind":()=>{
+    const p=manager.profiles[profileIndex];
+    ask("Use current edits for slot "+slot+"?","Save will write the current editor contents to "+p.name+"’s slot "+slot+" and make it active. Existing progress will be backed up first.","manager-use","","Set destination");
+  },
+  "manager-use":()=>chooseTarget(false),
+  "save-as":openExport,
+  export:()=>{
+    if (!destination) return openExport();
+    const bytes=book.export();
+    busy=send("manager:write "+destination.token,bytes);
+  },
   licenses:()=>{
     if (desktop) return send("licenses");
     const text=$("license-text")?.textContent || "See LICENSE and NOTICE in the source directory.";
@@ -389,6 +496,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if (el.id==="profile-select") { profileIndex=Number(el.value); slot=manager.profiles[profileIndex].active||1; managerView(); return; }
   if (popup==="chapter-picker" && el.name==="chapter") return pop.updateChapterPicker(modal,book.state);
   if (el===fileInput) {
     const file=el.files[0]; fileInput.value="";
@@ -430,7 +538,7 @@ document.addEventListener("keydown",e=>{
   if (!e.ctrlKey && !e.metaKey) return;
   const key=e.key.toLowerCase();
   if (field && key!=="s" && key!=="o") return;
-  const action=({n:"new",o:"open",s:"export",z:e.shiftKey?"redo":"undo",y:"redo"})[key];
+  const action=({n:"new",o:"open",s:e.shiftKey?"save-as":"export",z:e.shiftKey?"redo":"undo",y:"redo"})[key];
   if (action) {e.preventDefault(); if (field) e.target.blur(); guard(actions[action]);}
 });
 modal.addEventListener("cancel",e=>{ e.preventDefault();if(!busy)close(); });
@@ -454,11 +562,13 @@ window.addEventListener("beforeunload",e=>{
   if (!desktop && (book.dirty || busy)) {e.preventDefault();e.returnValue="";}
 });
 connect((action,data,status)=>{
+  busy=false;
+  if(["manager","managed","bound","installed","reset-ready","reset-done"].includes(action)) return guard(()=>handleManager(action,data,status));
   if(action==="file") guard(()=>openFile(data));
   if(action==="error") report(new Error(data));
   if(action==="notices") show("licenses",dialog("Licenses",`<pre>${esc(data)}</pre>`,btn("close","Close")));
   if(action==="saved" || action==="copied"){
-    if(action==="saved") {close(); book.source=data; book.saved=book.bytes; render();}
+    if(action==="saved") {close(); if(!destination) book.source=data; book.saved=book.bytes; render();}
     else close();
     showToast("Saved "+data+" · "+status);
   }

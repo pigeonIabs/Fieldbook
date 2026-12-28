@@ -21,12 +21,19 @@ Fieldbook lets you edit existing save files or create new ones for *Yoshi and th
 
 ## Usage
 
-1. Close the game and back up `Slot00` if it exists.
-2. Run `Fieldbook.exe` on Windows x64 with the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
-3. Choose **Open** or **New**, then make your edits.
-4. Choose **Save as…** and save the file in your profile’s save folder as `Slot00` with no extension.
+Run `Fieldbook.exe` on Windows x64 with the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Fieldbook edits raw v1 saves from game version 1.0.2.
 
-Fieldbook edits raw v1 saves from game version 1.0.2.
+1. Stop the game and click **Lichii**. Choose a profile and a slot.
+2. Edit the slot, start fresh in an empty slot, or choose **Use current edits** to send an open save there.
+3. Press **Save** or **Ctrl+S**. Start the game with the same profile.
+
+Each Lichii profile has one active `Slot00`. Fieldbook manages three slots per profile. Saving to another slot keeps your previous progress in `%LOCALAPPDATA%\Fieldbook\Slots`. To switch back, open the previous slot and press **Save**.
+
+**Reset slot** restores a fresh save at level 1-1 after confirmation. Resetting an inactive slot leaves the active save alone. With no slot selected, **Reset** only changes the editor and can be undone.
+
+Fieldbook backs up detected saves and verifies the previous file before replacing it. **Lichii → Settings** lets you change the backup folder or locate an installation manually. To restore a backup, **Open** its `.bak` file, select a slot, choose **Use current edits** and save.
+
+**Open**, **New** and **Save as** also work without Lichii.
 
 ## Build from source
 
